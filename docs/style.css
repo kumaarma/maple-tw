@@ -1,21 +1,25 @@
 :root {
-  --bg: #10131a;
-  --bg-soft: #171b25;
-  --card: #1c2130;
-  --card-hi: #232937;
-  --line: #2c3346;
-  --text: #e7ebf3;
-  --muted: #8d97ac;
+  /* 楓葉暮色：紫紅夜空往下暖成夕陽橘。卡片是半透明的，讓背景透上來，
+     所以 --card 系列用 rgba；需要實心暗底的凹槽（經驗條軌道、格子）走 --inset。 */
+  --bg: #170f18;
+  --bg-soft: rgba(36, 22, 32, .72);
+  --card: rgba(42, 27, 37, .66);
+  --card-hi: rgba(62, 40, 52, .74);
+  --inset: rgba(18, 10, 16, .78);
+  --line: rgba(255, 186, 140, .15);
+  --text: #f5ede7;
+  --muted: #b8a69e;
   --accent: #ff9a3c;
-  --accent-dim: #b86a1f;
+  --accent-dim: #c06f22;
   --good: #62d18a;
   --warn: #ffc857;
   --bad: #ff6b6b;
   --radius: 12px;
+  --glass: blur(12px) saturate(1.2);
 
-  /* 捲軸拇指。3.16:1 對 --bg，過非文字元件的 3:1 門檻 —— 捲軸是控制項，
+  /* 捲軸拇指。對 --bg 超過 3:1 —— 捲軸是控制項，
      太淡就變成看得到卻找不到的東西。hover 沿用 --muted。 */
-  --scroll-thumb: #5a6579;
+  --scroll-thumb: #6e5a5f;
   --scroll-thumb-hover: var(--muted);
 }
 
@@ -38,9 +42,12 @@
    這條把 hidden 的效力補回來，別移除。 */
 [hidden] { display: none !important; }
 
+html { background: var(--bg); }
+
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background: transparent;
   color: var(--text);
   font-family: "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
   font-size: 15px;
@@ -48,6 +55,35 @@ body {
 }
 
 a { color: var(--accent); }
+
+/* ---------- 背景：楓葉暮色 ---------- */
+
+/* 兩層都用 position:fixed 的偽元素，不用 background-attachment:fixed ——
+   後者在 iOS Safari 不吃，而且捲動時會整頁重繪。
+   ::before 是天色（上紫下橘，底部一團夕陽光暈），::after 是散落的楓葉。
+   z-index:-1 讓它們墊在所有內容底下；body 本身不能有背景，不然會蓋掉。 */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(1200px 560px at 50% 112%, rgba(255, 122, 48, .42), transparent 70%),
+    radial-gradient(900px 520px at 88% -12%, rgba(176, 72, 112, .34), transparent 70%),
+    radial-gradient(760px 520px at -4% 18%, rgba(96, 52, 128, .34), transparent 70%),
+    linear-gradient(180deg, #1b1224 0%, #23151f 55%, #301b19 100%);
+}
+body::after {
+  background: url("bg-leaves.svg") 0 0 / 560px 560px repeat;
+  opacity: .085;
+  /* 上面淡、下面濃，像葉子往夕陽那邊落 */
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .45), #000 75%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .45), #000 75%);
+}
 
 /* ---------- 捲軸 ---------- */
 
@@ -118,10 +154,10 @@ a { color: var(--accent); }
 .hexmx-lockarc { fill: none; stroke: rgba(255, 255, 255, .38); stroke-width: 4; }
 
 /* 圖示的暗底方框。六邊形是實心飽和色，彩色圖示直接壓上去會糊在一起 */
-.hexmx-plate { fill: rgba(8, 10, 16, .78); }
+.hexmx-plate { fill: rgba(16, 9, 14, .78); }
 
 /* 等級徽章壓在六邊形上緣 */
-.hexmx-lvbg { fill: rgba(8, 10, 16, .88); }
+.hexmx-lvbg { fill: rgba(16, 9, 14, .88); }
 .hexmx-lv { fill: #eef1f7; font-size: 21px; font-weight: 700; }
 
 /* 可點的格子。SVG 沒有 button 語意，鍵盤焦點要自己畫出來 */
@@ -475,7 +511,7 @@ main {
   text-align: center;
   padding: 48px 24px 32px;
   margin: 8px 0 12px;
-  background: linear-gradient(180deg, rgba(28, 33, 48, .85), rgba(28, 33, 48, .35));
+  background: linear-gradient(180deg, rgba(44, 30, 40, .85), rgba(44, 30, 40, .35));
   border: 1px solid var(--line);
   border-radius: 16px;
 }
@@ -497,7 +533,7 @@ main {
   text-align: left;
   margin: 0;
   padding: 16px 20px 16px 36px;
-  background: rgba(13, 16, 23, .55);
+  background: rgba(20, 12, 18, .55);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--muted);
@@ -509,7 +545,7 @@ main {
 .status {
   padding: 14px 16px;
   color: var(--muted);
-  background: rgba(28, 33, 48, .5);
+  background: rgba(44, 30, 40, .5);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   margin-bottom: 12px;
@@ -562,13 +598,13 @@ table.rank th {
   font-weight: 600;
   padding: 11px 14px;
   border-bottom: 1px solid var(--line);
-  background: var(--bg-soft);
+  background: #2a1a25;  /* sticky 表頭要實心，不然捲動時底下的列會透上來 */
   position: sticky;
   top: 0;
 }
 table.rank td {
   padding: 11px 14px;
-  border-bottom: 1px solid rgba(44, 51, 70, .55);
+  border-bottom: 1px solid rgba(255, 186, 140, .08);
   font-variant-numeric: tabular-nums;
 }
 table.rank tbody tr:last-child td { border-bottom: 0; }
@@ -615,7 +651,7 @@ td.rank-name { font-weight: 600; }
   width: 56px; height: 56px;
   flex: none;
   display: grid; place-items: center;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
@@ -628,7 +664,7 @@ td.rank-name { font-weight: 600; }
 .pet-tag {
   font-size: 11.5px;
   color: var(--muted);
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 2px 8px;
@@ -652,7 +688,7 @@ td.rank-name { font-weight: 600; }
   margin-top: 14px;
 }
 .pet-sec {
-  background: rgba(13, 16, 23, .5);
+  background: rgba(20, 12, 18, .5);
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 11px 13px;
@@ -670,7 +706,7 @@ td.rank-name { font-weight: 600; }
 .pet-skill {
   font-size: 11.5px;
   color: var(--text);
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 99px;
   padding: 3px 10px;
@@ -785,7 +821,7 @@ td.rank-name { font-weight: 600; }
 .cmp-item { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .cmp-item:hover .cmp-item-name { color: var(--accent); }
 .cmp-item .hicon {
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 6px;
 }
@@ -897,7 +933,7 @@ td.rank-name { font-weight: 600; }
 .hero-img {
   width: 92px; height: 92px;
   display: grid; place-items: center;
-  background: #0d1017;
+  background: var(--inset);
   border-radius: 14px;
   border: 1px solid var(--line);
   font-size: 30px;
@@ -922,7 +958,7 @@ td.rank-name { font-weight: 600; }
   margin-bottom: 14px;
 }
 .hero-sub > span {
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 2px 8px;
@@ -971,7 +1007,7 @@ td.rank-name { font-weight: 600; }
 
 .expbar {
   height: 9px;
-  background: #0d1017;
+  background: var(--inset);
   border-radius: 99px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -985,7 +1021,7 @@ td.rank-name { font-weight: 600; }
   gap: 12px;
 }
 .icard {
-  background: rgba(13, 16, 23, .55);
+  background: rgba(20, 12, 18, .55);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px 14px;
@@ -1039,7 +1075,7 @@ td.rank-name { font-weight: 600; }
   color: var(--muted);
   margin: 0 0 10px 2px;
   padding: 8px 12px;
-  background: rgba(13, 16, 23, .45);
+  background: rgba(20, 12, 18, .45);
   border: 1px solid var(--line);
   border-radius: 8px;
   display: inline-block;
@@ -1292,7 +1328,7 @@ td.rank-name { font-weight: 600; }
   width: 46px; height: 46px;
   flex: none;
   display: grid; place-items: center;
-  background: #0d1017;
+  background: var(--inset);
   border-radius: 9px;
   border: 1px solid var(--line);
   color: var(--muted);
@@ -1381,7 +1417,7 @@ td.rank-name { font-weight: 600; }
   display: grid;
   gap: 2px;
   width: max-content;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 10px;
@@ -1416,7 +1452,7 @@ td.rank-name { font-weight: 600; }
   flex: none;
   display: grid;
   place-items: center;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
@@ -1463,7 +1499,7 @@ td.rank-name { font-weight: 600; }
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 8px;
   cursor: pointer;
@@ -1500,7 +1536,7 @@ td.rank-name { font-weight: 600; }
   top: 2px; left: 2px;
   padding: 0 4px;
   border-radius: 6px;
-  background: rgba(6, 8, 13, .82);
+  background: rgba(14, 8, 12, .82);
   color: var(--accent);
   font-size: 9.5px;
   font-weight: 700;
@@ -1517,7 +1553,7 @@ td.rank-name { font-weight: 600; }
 .eqpreview {
   display: grid;
   place-items: center;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 8px;
   font-size: 30px;
@@ -1646,7 +1682,7 @@ td.rank-name { font-weight: 600; }
 
 .hxp-bar {
   height: 8px;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 99px;
   overflow: hidden;
@@ -1828,7 +1864,7 @@ td.rank-name { font-weight: 600; }
 
 .raw-pick { margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 pre.raw {
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 16px;
@@ -1916,7 +1952,7 @@ pre.raw {
 
 .charttip {
   position: absolute;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 8px 12px;
@@ -2021,7 +2057,7 @@ pre.raw {
   flex: 0 0 auto;
   width: 44px; height: 44px;
   display: grid; place-items: center;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 50%;
   overflow: hidden;
@@ -2057,7 +2093,7 @@ pre.raw {
 .hcard-stats > :only-child { grid-column: 1 / -1; }
 .hstat {
   min-width: 0;
-  background: #0d1017;
+  background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 7px 10px;
@@ -2301,7 +2337,7 @@ pre.raw {
 
 .modal {
   position: fixed; inset: 0;
-  background: rgba(6, 8, 13, .75);
+  background: rgba(12, 6, 10, .72);
   display: grid; place-items: center;
   padding: 20px;
   z-index: 50;
@@ -2316,7 +2352,7 @@ pre.raw {
 .modal-box h2 { margin: 0 0 12px; font-size: 18px; }
 .modal-note { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 0; }
 .modal-note code {
-  background: #0d1017; padding: 1px 6px; border-radius: 5px; font-size: 12px;
+  background: var(--inset); padding: 1px 6px; border-radius: 5px; font-size: 12px;
 }
 #keyInput { width: 100%; margin-top: 14px; }
 .key-state { font-size: 12.5px; color: var(--muted); min-height: 18px; margin: 9px 0 0; }
@@ -2501,3 +2537,22 @@ pre.raw {
 @media (min-width: 900px) {
   .ov-cols-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- 毛玻璃 ---------- */
+
+/* 卡片底色是半透明的，加一層模糊讓楓葉與光暈透上來時只剩色調，
+   不會跟文字搶。只給最外層的大面板 —— 每一格都加的話，捲動時
+   GPU 要同時模糊幾十塊區域，手機會掉幀。 */
+.topbar,
+.search-card,
+.welcome,
+.hero,
+.gpanel,
+.hcard,
+.modal-box {
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+.topbar { background: rgba(30, 19, 30, .62); }
+/* 彈窗要讀得清楚，底色壓實一點 */
+.modal-box { background: rgba(38, 24, 34, .94); }
